@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nexo3D Store · Catálogo</title>
+<meta name="description" content="Catálogo Nexo3D Store: peças impressas em 3D sob encomenda em Venâncio Aires, RS.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: oficina de impressão 3D, direta e caprichada
+   IDEA: cada produto é uma peça saindo da mesa da impressora, camada por camada
+   PICTURE: objeto em camadas empilhadas sobre a mesa de impressão
+   COLOUR/TYPE: grafite, branco e cinza da marca, acento verde-filamento; Archivo 800 + Inter
+   LAYOUT: cabeçalho com a peça, filtros, grade de produtos, sacola fixa embaixo */
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f2,#121214);--card:light-dark(#fff,#1c1c20);--ink:light-dark(#141416,#f1f1ef);--mute:light-dark(#5c5c63,#a4a4ab);--line:light-dark(#dcdcd8,#2e2e34);--dark:#18181b;--acc:#2fbf71;--acc-ink:#0b2a19}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button,input,select{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(5vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--dark);color:#f4f4f2}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center;padding-block:clamp(28px,5vw,56px)}
+.brand{display:flex;align-items:center;gap:10px;font:800 15px Archivo,sans-serif;letter-spacing:.02em;margin-bottom:18px;color:#cfcfca}
+.brand b{background:#f4f4f2;color:#18181b;border-radius:6px;padding:2px 7px}
+.hero h1{font-size:clamp(32px,5vw,50px)}
+.hero p{color:#bdbdb8;max-width:46ch;margin:14px 0 0}
+.hero svg{width:100%;height:auto;max-height:280px}
+.layer{animation:rise .5s ease-out both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+@media(max-width:700px){.hero .wrap{grid-template-columns:1fr}.hero svg{max-height:170px}}
+</style>
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <div class="brand"><b>N3D</b> Nexo3D Store</div>
+      <h1>Peças impressas em 3D, feitas sob encomenda</h1>
+      <p>Escolha o produto e a cor e mande seu pedido direto pelo WhatsApp. Cada peça é impressa camada por camada aqui em Venâncio Aires, RS.</p>
+    </div>
+    <svg viewBox="0 0 320 220" role="img" aria-label="Peça sendo impressa em camadas sobre a mesa da impressora">
+      <rect x="20" y="186" width="280" height="14" rx="3" fill="#3a3a40"/>
+      <rect x="20" y="186" width="280" height="4" rx="2" fill="#55555c"/>
+      <g id="stack"></g>
+      <rect x="196" y="22" width="56" height="26" rx="5" fill="#2a2a2f"/>
+      <rect x="216" y="48" width="16" height="16" fill="#2a2a2f"/>
+      <path d="M220 64h8l-4 9z" fill="#c9c9c4"/>
+      <rect x="20" y="30" width="280" height="4" rx="2" fill="#2a2a2f"/>
+    </svg>
+  </div>
+</header>
+
+<style>
+.tools{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.tools .wrap{display:flex;flex-wrap:wrap;gap:10px;padding-block:12px;align-items:center}
+.search{flex:1 1 220px;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 14px;background:var(--card);color:var(--ink);font-size:16px}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.chip{flex:none;height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:500}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+<nav class="tools" aria-label="Filtros">
+  <div class="wrap">
+    <input class="search" id="q" type="search" placeholder="Buscar produto" aria-label="Buscar produto">
+    <div class="chips" id="chips"></div>
+  </div>
+</nav>
+
+<style>
+.status{font-size:14px;color:var(--mute);margin:18px 0 0}
+.status.warn{color:#b86e00}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;padding-block:20px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.ph{aspect-ratio:4/3;background:light-dark(#ececea,#26262b);display:grid;place-items:center;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover}
+.ph svg{width:46%;opacity:.55}
+.body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.cat{font-size:13px;color:var(--mute)}
+.card h3{font-size:20px}
+.desc{font-size:15px;color:var(--mute);margin:0}
+.meta{font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 14px}
+.price{font:800 24px Archivo,sans-serif;white-space:nowrap;margin-top:auto}
+.row{display:flex;gap:8px;align-items:center}
+.row select{flex:1;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;font-size:16px}
+.add{height:44px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:600;padding:0 16px;white-space:nowrap}
+.empty{grid-column:1/-1;text-align:center;color:var(--mute);padding:40px 0}
+</style>
+<main class="wrap">
+  <p class="status" id="status">Carregando produtos…</p>
+  <section class="grid" id="grid" aria-live="polite"></section>
+</main>
+
+<style>
+.bag{position:fixed;inset:auto 0 0 0;z-index:9;background:var(--dark);color:#f4f4f2;transform:translateY(110%);transition:transform .25s}
+.bag.on{transform:none}
+.bag .wrap{display:flex;align-items:center;gap:12px;padding-block:12px}
+.bag .sum{flex:1;font-size:14px;white-space:nowrap}
+@media(max-width:480px){.bag .wrap{gap:8px}.btn-ghost.sm{padding:0 10px}.btn-wa{padding:0 12px}}
+.bag .sum b{font:800 20px Archivo,sans-serif;white-space:nowrap}
+.btn-ghost{height:44px;border:1px solid #4a4a50;background:none;color:#f4f4f2;border-radius:10px;padding:0 14px}
+.btn-wa{height:48px;border:0;border-radius:10px;background:var(--acc);color:var(--acc-ink);font-weight:700;padding:0 18px;white-space:nowrap}
+.sheet{position:fixed;inset:0;z-index:10;background:rgb(0 0 0/.45);display:none;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.panel{background:var(--card);color:var(--ink);width:min(560px,100%);max-height:85vh;overflow:auto;border-radius:16px 16px 0 0;padding:20px}
+.panel h2{font-size:24px;margin-bottom:12px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.item small{color:var(--mute)}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.panel label{display:block;font-size:14px;color:var(--mute);margin:14px 0 4px}
+.panel input{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);color:var(--ink);font-size:16px}
+.panel .actions{display:flex;gap:10px;margin-top:16px}
+.panel .actions .btn-wa{flex:1}
+.panel .btn-ghost{color:var(--ink);border-color:var(--line)}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+</style>
+<div class="bag" id="bag" aria-live="polite">
+  <div class="wrap">
+    <div class="sum"><span id="bagCount"></span><br><b id="bagTotal"></b></div>
+    <button class="btn-ghost sm" id="openBag">Sacola</button>
+    <button class="btn-wa" id="sendFast">Pedir no WhatsApp</button>
+  </div>
+</div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="bagTitle">
+  <div class="panel">
+    <h2 id="bagTitle">Seu pedido</h2>
+    <div id="items"></div>
+    <label for="nome">Seu nome (opcional)</label>
+    <input id="nome" autocomplete="name">
+    <div class="actions">
+      <button class="btn-ghost" id="closeBag">Continuar vendo</button>
+      <button class="btn-wa" id="send">Enviar pelo WhatsApp</button>
+    </div>
+    <p class="note">O valor final e o prazo são confirmados na conversa. Frete à parte.</p>
+  </div>
+</div>
+
+<style>
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer .wrap{padding-block:24px}
+</style>
+<footer><div class="wrap">Nexo3D Store · Venâncio Aires, RS · Pedidos pelo WhatsApp</div></footer>
+
+<script>
+{
+/* ===== CONFIGURAÇÃO: só estas duas linhas precisam ser preenchidas ===== */
+const CONFIG = {
+  // Link da planilha publicada como CSV (Arquivo > Compartilhar > Publicar na Web > CSV)
+  planilhaCSV: "https://docs.google.com/spreadsheets/d/e/2PACX-1vR0KYDU48UFMv2tBefI3HKFXg4CV7hTc8OuvA07ADbwjhzLKoZMkbIXpCiPJDhk4c-mgaG15M9U_RwE/pub?gid=2012274617&single=true&output=csv",
+  // WhatsApp que recebe os pedidos, só números, com 55 + DDD. Ex.: 5551999998888
+  whatsapp: "5551993678501"
+};
+/* ======================================================================= */
+
+const EXEMPLO = [
+  {ativo:"sim",ordem:1,nome:"EXEMPLO - Versículo de mesa Salmo 23",categoria:"Cristãos",preco:"39,90",cores:"Preto, Branco, Cinza",descricao:"Placa de mesa com o versículo em relevo.",tamanho:"15 x 10 cm",prazo:"3 dias úteis",foto:""},
+  {ativo:"sim",ordem:2,nome:"EXEMPLO - Chaveiro cruz",categoria:"Cristãos",preco:"12,90",cores:"Preto, Branco",descricao:"Chaveiro leve e resistente.",tamanho:"5 cm",prazo:"2 dias úteis",foto:""},
+  {ativo:"sim",ordem:3,nome:"EXEMPLO - Organizador de mesa",categoria:"Organizadores",preco:"49,90",cores:"Cinza, Preto",descricao:"Organizador modular para canetas e celular.",tamanho:"18 x 10 cm",prazo:"4 dias úteis",foto:""}
+];
+
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const brl = n => n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const toNum = v => { let s = String(v ?? "").replace(/[^\d,.-]/g,""); if (s.includes(",")) s = s.replace(/\./g,"").replace(",","."); const n = parseFloat(s); return isFinite(n) ? n : 0; };
+const slug = s => s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim();
+
+/* camadas da peça no cabeçalho */
+{ const g = $("#stack"); let h = ""; const L = 12;
+  for (let i = 0; i < L; i++) { const w = 150 - i * 7, x = 160 - w / 2 - 20 + 20, y = 176 - i * 10;
+    h += `<rect class="layer" style="animation-delay:${i*60}ms" x="${x}" y="${y}" width="${w}" height="9" rx="2" fill="${i%2?'#d9d9d4':'#c4c4bf'}"/>`; }
+  h += `<rect x="${160-63}" y="${176-L*10+8}" width="126" height="3" rx="1.5" fill="#2fbf71"/>`;
+  g.innerHTML = h; }
+
+/* leitor de CSV com aspas */
+function parseCSV(t) {
+  const rows = []; let row = [], f = "", q = false;
+  for (let i = 0; i < t.length; i++) { const c = t[i];
+    if (q) { if (c === '"' && t[i+1] === '"') { f += '"'; i++; } else if (c === '"') q = false; else f += c; }
+    else if (c === '"') q = true; else if (c === ",") { row.push(f); f = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && t[i+1] === "\n") i++; row.push(f); rows.push(row); row = []; f = ""; }
+    else f += c; }
+  if (f || row.length) { row.push(f); rows.push(row); }
+  const head = (rows.shift() || []).map(h => slug(h));
+  return rows.filter(r => r.some(x => x.trim())).map(r => Object.fromEntries(head.map((h, i) => [h, (r[i] ?? "").trim()])));
+}
+
+/* link de foto: aceita https direto ou link de compartilhamento do Google Drive */
+function fotoURL(v) {
+  v = String(v || "").trim(); if (!v.startsWith("https://")) return "";
+  const m = v.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)([\w-]+)/);
+  return m ? `https://drive.google.com/thumbnail?id=${m[1]}&sz=w800` : v;
+}
+
+const ICON = `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6 56 19v26L32 58 8 45V19z" fill="none" stroke="currentColor" stroke-width="3"/><path d="M8 19l24 13 24-13M32 32v26" fill="none" stroke="currentColor" stroke-width="3"/></svg>`;
+
+let produtos = [], filtro = "Todos", busca = "";
+let sacola = []; try { sacola = JSON.parse(localStorage.getItem("n3d-sacola") || "[]"); } catch {}
+
+function salvar() { try { localStorage.setItem("n3d-sacola", JSON.stringify(sacola)); } catch {} }
+
+function render() {
+  const cats = ["Todos", ...new Set(produtos.map(p => p.categoria).filter(Boolean))];
+  $("#chips").innerHTML = cats.map(c => `<button class="chip" aria-pressed="${c===filtro}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
+  const lista = produtos.filter(p => (filtro === "Todos" || p.categoria === filtro) && (!busca || slug(p.nome + " " + p.descricao).includes(busca)));
+  $("#grid").innerHTML = lista.length ? lista.map(p => {
+    const cores = p.cores.split(",").map(s => s.trim()).filter(Boolean);
+    const foto = fotoURL(p.foto);
+    return `<article class="card">
+      <div class="ph">${foto ? `<img src="${esc(foto)}" alt="${esc(p.nome)}" loading="lazy">` : ICON}</div>
+      <div class="body">
+        ${p.categoria ? `<span class="cat">${esc(p.categoria)}</span>` : ""}
+        <h3>${esc(p.nome)}</h3>
+        ${p.descricao ? `<p class="desc">${esc(p.descricao)}</p>` : ""}
+        <div class="meta">${p.tamanho ? `<span>Tamanho: ${esc(p.tamanho)}</span>` : ""}${p.prazo ? `<span>Prazo: ${esc(p.prazo)}</span>` : ""}</div>
+        <div class="price">${p.preco > 0 ? brl(p.preco) : "Sob consulta"}</div>
+        <div class="row">
+          ${cores.length ? `<select aria-label="Cor de ${esc(p.nome)}" data-cor="${p.id}">${cores.map(c => `<option>${esc(c)}</option>`).join("")}</select>` : ""}
+          <button class="add" data-add="${p.id}">Adicionar</button>
+        </div>
+      </div></article>`;
+  }).join("") : `<p class="empty">Nenhum produto encontrado.</p>`;
+  renderSacola();
+}
+
+function renderSacola() {
+  const qtd = sacola.reduce((a, i) => a + i.qtd, 0);
+  const total = sacola.reduce((a, i) => a + i.qtd * i.preco, 0);
+  $("#bag").classList.toggle("on", qtd > 0);
+  $("#bagCount").textContent = `${qtd} ${qtd === 1 ? "item" : "itens"}`;
+  $("#bagTotal").textContent = brl(total);
+  $("#items").innerHTML = sacola.map((i, k) => `<div class="item">
+    <div><strong>${esc(i.nome)}</strong><br><small>${i.cor ? "Cor: " + esc(i.cor) + " · " : ""}${i.preco > 0 ? brl(i.preco) : "Sob consulta"}</small></div>
+    <div class="qty"><button data-m="${k}" aria-label="Diminuir">−</button><span>${i.qtd}</span><button data-p="${k}" aria-label="Aumentar">+</button></div>
+  </div>`).join("") || `<p class="note">Sua sacola está vazia.</p>`;
+}
+
+function mensagem() {
+  const nome = $("#nome").value.trim();
+  let t = `Olá, Nexo3D! ${nome ? "Aqui é " + nome + ". " : ""}Quero fazer este pedido:\n\n`;
+  sacola.forEach(i => { t += `• ${i.qtd}x ${i.nome}${i.cor ? " (" + i.cor + ")" : ""}${i.preco > 0 ? " - " + brl(i.preco * i.qtd) : ""}\n`; });
+  const total = sacola.reduce((a, i) => a + i.qtd * i.preco, 0);
+  if (total > 0) t += `\nTotal estimado: ${brl(total)}`;
+  return t;
+}
+
+function enviar() {
+  if (!sacola.length) return;
+  const num = CONFIG.whatsapp.replace(/\D/g, "");
+  const url = `https://wa.me/${num}?text=${encodeURIComponent(mensagem())}`;
+  location.href = url;
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.c !== undefined) { filtro = b.dataset.c; render(); }
+  else if (b.dataset.add !== undefined) {
+    const p = produtos.find(x => x.id == b.dataset.add);
+    const sel = document.querySelector(`[data-cor="${p.id}"]`); const cor = sel ? sel.value : "";
+    const ex = sacola.find(i => i.nome === p.nome && i.cor === cor);
+    ex ? ex.qtd++ : sacola.push({nome: p.nome, cor, preco: p.preco, qtd: 1});
+    salvar(); renderSacola(); b.textContent = "Adicionado ✓"; setTimeout(() => b.textContent = "Adicionar", 1200);
+  }
+  else if (b.dataset.p !== undefined) { sacola[b.dataset.p].qtd++; salvar(); renderSacola(); }
+  else if (b.dataset.m !== undefined) { const i = sacola[b.dataset.m]; if (--i.qtd < 1) sacola.splice(b.dataset.m, 1); salvar(); renderSacola(); }
+  else if (b.id === "openBag") $("#sheet").classList.add("on");
+  else if (b.id === "closeBag") $("#sheet").classList.remove("on");
+  else if (b.id === "send" || b.id === "sendFast") enviar();
+});
+$("#sheet").addEventListener("click", e => { if (e.target.id === "sheet") e.currentTarget.classList.remove("on"); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") $("#sheet").classList.remove("on"); });
+$("#q").addEventListener("input", e => { busca = slug(e.target.value); render(); });
+
+function carregar(lista, aviso) {
+  produtos = lista.filter(p => slug(p.ativo || "sim") !== "nao")
+    .map((p, i) => ({ id: i, nome: p.nome || "", categoria: p.categoria || "", preco: toNum(p.preco), cores: p.cores || "", descricao: p.descricao || "", tamanho: p.tamanho || "", prazo: p.prazo || "", foto: p.foto || "", ordem: toNum(p.ordem) || 999 }))
+    .filter(p => p.nome).sort((a, b) => a.ordem - b.ordem);
+  const st = $("#status");
+  st.textContent = aviso || `${produtos.length} ${produtos.length === 1 ? "produto" : "produtos"} disponíveis`;
+  st.classList.toggle("warn", !!aviso);
+  render();
+}
+
+if (!CONFIG.planilhaCSV) carregar(EXEMPLO, "Produtos de exemplo: o link da planilha ainda não foi configurado.");
+else {
+  const timer = setTimeout(() => carregar(EXEMPLO, "A planilha demorou para responder. Mostrando produtos de exemplo."), 10000);
+  fetch(CONFIG.planilhaCSV + (CONFIG.planilhaCSV.includes("?") ? "&" : "?") + "t=" + Date.now())
+    .then(r => { if (!r.ok) throw 0; return r.text(); })
+    .then(t => { clearTimeout(timer); carregar(parseCSV(t)); })
+    .catch(() => { clearTimeout(timer); carregar(EXEMPLO, "Não foi possível ler a planilha. Mostrando produtos de exemplo."); });
+}
+}
+</script>
+</body>
+</html>
